@@ -1,53 +1,47 @@
 import axios from "axios";
-import { type CreateNoteDto, type Note, type NoteId } from "../types/note";
+import type { Note, NoteTag } from "../types/note";
 
-const instance = axios.create({
-  baseURL: "https://notehub-public.goit.study/api",
+const BASE_URL = "https://notehub-public.goit.study/api";
+
+const axiosInstance = axios.create({
+  baseURL: BASE_URL,
   headers: {
     Authorization: `Bearer ${import.meta.env.VITE_NOTEHUB_TOKEN}`,
   },
 });
+
+export interface FetchNotesParams {
+  page?: number;
+  perPage?: number;
+  search?: string;
+}
 
 export interface FetchNotesResponse {
   notes: Note[];
   totalPages: number;
 }
 
-interface FetchNotesParams {
-  page: number;
-  search?: string;
+export interface CreateNoteData {
+  title: string;
+  content?: string;
+  tag: NoteTag;
 }
 
-export const fetchNotes = async ({
-  page,
-  search,
-}: FetchNotesParams): Promise<FetchNotesResponse> => {
-  const response = await instance.get("/notes", {
-    params: {
-      page,
-      perPage: 12,
-      search,
-    },
+export async function fetchNotes(
+  params: FetchNotesParams,
+): Promise<FetchNotesResponse> {
+  const response = await axiosInstance.get<FetchNotesResponse>("/notes", {
+    params,
   });
-
   return response.data;
-};
+}
 
-export const createNote = async ({
-  title,
-  content,
-  tag,
-}: CreateNoteDto): Promise<Note> => {
-  const response = await instance.post("/notes", {
-    title,
-    content,
-    tag,
-  });
-
+export async function createNote(data: CreateNoteData): Promise<Note> {
+  const response = await axiosInstance.post<Note>("/notes", data);
   return response.data;
-};
+}
 
-export const deleteNote = async (id: NoteId): Promise<Note> => {
-  const response = await instance.delete(`/notes/${id}`);
+export async function deleteNote(id: string): Promise<Note> {
+  const response = await axiosInstance.delete<Note>(`/notes/${id}`);
   return response.data;
-};
+}
